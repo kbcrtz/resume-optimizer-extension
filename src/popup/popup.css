@@ -293,6 +293,30 @@ input:focus {
   margin-bottom: 16px;
 }
 
+.info-text {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 12px 0;
+  line-height: 1.5;
+}
+
+.countdown-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+  margin: 16px 0;
+  padding: 12px;
+  background: rgba(76, 175, 80, 0.1);
+  border-radius: 6px;
+  border: 1px solid rgba(76, 175, 80, 0.3);
+}
+
+#countdownSeconds {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
 /* PDF Preview */
 .pdf-preview {
   width: 100%;

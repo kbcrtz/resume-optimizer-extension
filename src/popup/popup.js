@@ -15,6 +15,9 @@ let currentState = AppState.ONBOARDING;
 let currentJobPosting = "";
 let currentMissingSkills = [];
 let optimizedLatex = "";
+let retryOperation = null; // Stores the operation to retry
+let retryCountdown = null; // Countdown interval
+let retryDelay = 30; // Default retry delay in seconds
 
 // DOM Elements
 const elements = {
@@ -527,9 +530,6 @@ Required spacing modifications:
 % Compact lists - use for ALL itemize/enumerate
 \\begin{itemize}[nosep,leftmargin=12pt,topsep=0pt,parsep=0pt,itemsep=1pt]
 
-% Between sections
-\\vspace{-1mm} % Use sparingly between sections
-
 % Reduce line spacing slightly
 \\linespread{0.95}
 
@@ -795,6 +795,7 @@ function handleError(error, context) {
   };
 
   let userMessage = ErrorMessages.GENERIC;
+  let isRateLimit = false;
 
   if (
     error.message.includes("401") ||
@@ -804,6 +805,16 @@ function handleError(error, context) {
     userMessage = ErrorMessages.CLAUDE_AUTH;
   } else if (error.message.includes("429") || error.message.includes("rate")) {
     userMessage = ErrorMessages.CLAUDE_RATE_LIMIT;
+    isRateLimit = true;
+    // Store the operation to retry
+    retryOperation =
+      context === "analysis" ? analyzeJobPosting : optimizeResume;
+    console.log(
+      "Rate limit detected! Context:",
+      context,
+      "Retry operation set to:",
+      retryOperation.name
+    );
   } else if (
     error.message.includes("network") ||
     error.message.includes("fetch")
@@ -817,24 +828,168 @@ function handleError(error, context) {
     userMessage = error.message;
   }
 
-  showErrorUI(userMessage);
+  showErrorUI(userMessage, isRateLimit);
   setState(AppState.ERROR);
 }
 
-function showErrorUI(errorMessage) {
-  elements.errorSection.innerHTML = `
-    <div class="error-container">
-      <div class="error-icon">⚠️</div>
-      <h3>Something went wrong</h3>
-      <p>${errorMessage}</p>
-      <div class="button-group">
-        <button onclick="location.reload()" class="btn btn-primary">
-          Try Again
-        </button>
-        <button onclick="document.getElementById('openSettings').click()" class="btn btn-secondary">
-          Open Settings
-        </button>
+// Retry with countdown
+async function retryWithDelay() {
+  console.log("retryWithDelay called, retryOperation:", retryOperation);
+
+  if (!retryOperation) {
+    console.log("No retry operation stored, reloading page");
+    location.reload();
+    return;
+  }
+
+  // Show loading state with countdown
+  const retryBtn = document.getElementById("retryBtn");
+  const countdownDisplay = document.getElementById("countdownDisplay");
+
+  if (retryBtn) {
+    retryBtn.disabled = true;
+    console.log("Retry button disabled");
+  }
+
+  let secondsLeft = retryDelay;
+
+  // Update countdown display
+  if (countdownDisplay) {
+    countdownDisplay.classList.remove("hidden");
+    console.log("Countdown display shown");
+  }
+
+  showStatus(`Waiting ${secondsLeft} seconds before retrying...`, "info");
+
+  // Hide error section and show loading state
+  elements.errorSection.classList.add("hidden");
+  elements.loadingSection.classList.remove("hidden");
+  elements.loadingMessage.textContent = `Waiting to retry... ${secondsLeft}s remaining`;
+
+  // Countdown timer
+  retryCountdown = setInterval(() => {
+    secondsLeft--;
+    console.log(`Countdown: ${secondsLeft}s remaining`);
+
+    if (secondsLeft > 0) {
+      elements.loadingMessage.textContent = `Waiting to retry... ${secondsLeft}s remaining`;
+    } else {
+      clearInterval(retryCountdown);
+      retryCountdown = null;
+
+      // Execute the retry
+      console.log("Countdown complete, executing retry operation");
+      elements.loadingMessage.textContent = "Retrying now...";
+
+      setTimeout(() => {
+        const operation = retryOperation;
+        retryOperation = null; // Clear after storing
+        console.log("Calling stored operation:", operation.name);
+        operation(); // Execute the stored operation
+      }, 500);
+    }
+  }, 1000);
+}
+
+// Cancel retry countdown
+function cancelRetry() {
+  console.log("cancelRetry called");
+
+  if (retryCountdown) {
+    clearInterval(retryCountdown);
+    retryCountdown = null;
+    console.log("Countdown cleared");
+  }
+
+  retryOperation = null;
+  console.log("Retry operation cleared");
+
+  setState(AppState.READY);
+  showStatus("Retry cancelled", "info");
+}
+
+function showErrorUI(errorMessage, isRateLimit = false) {
+  console.log("showErrorUI called, isRateLimit:", isRateLimit);
+
+  if (isRateLimit) {
+    // Show rate limit specific UI with countdown option
+    console.log("Creating rate limit error UI");
+    elements.errorSection.innerHTML = `
+      <div class="error-container">
+        <div class="error-icon">⏱️</div>
+        <h3>API Rate Limit Reached</h3>
+        <p>${errorMessage}</p>
+        <p class="info-text">Click "Try Again" to wait ${retryDelay} seconds and automatically retry your request.</p>
+        <div id="countdownDisplay" class="hidden countdown-text">
+          Retrying in <span id="countdownSeconds">${retryDelay}</span> seconds...
+        </div>
+        <div class="button-group">
+          <button id="retryBtn" class="btn btn-primary">
+            Try Again (${retryDelay}s wait)
+          </button>
+          <button id="cancelRetryBtn" class="btn btn-secondary">
+            Cancel
+          </button>
+        </div>
       </div>
-    </div>
-  `;
+    `;
+
+    // Attach event listeners to dynamically created buttons
+    setTimeout(() => {
+      const retryBtn = document.getElementById("retryBtn");
+      const cancelBtn = document.getElementById("cancelRetryBtn");
+
+      console.log(
+        "Attaching event listeners - retryBtn:",
+        retryBtn,
+        "cancelBtn:",
+        cancelBtn
+      );
+
+      if (retryBtn) {
+        retryBtn.addEventListener("click", retryWithDelay);
+        console.log("Retry button event listener attached");
+      } else {
+        console.error("Retry button not found!");
+      }
+
+      if (cancelBtn) {
+        cancelBtn.addEventListener("click", cancelRetry);
+        console.log("Cancel button event listener attached");
+      } else {
+        console.error("Cancel button not found!");
+      }
+    }, 0);
+  } else {
+    // Show generic error UI
+    elements.errorSection.innerHTML = `
+      <div class="error-container">
+        <div class="error-icon">⚠️</div>
+        <h3>Something went wrong</h3>
+        <p>${errorMessage}</p>
+        <div class="button-group">
+          <button id="genericRetryBtn" class="btn btn-primary">
+            Try Again
+          </button>
+          <button id="openSettingsBtn" class="btn btn-secondary">
+            Open Settings
+          </button>
+        </div>
+      </div>
+    `;
+
+    // Attach event listeners to dynamically created buttons
+    setTimeout(() => {
+      const genericRetryBtn = document.getElementById("genericRetryBtn");
+      const openSettingsBtn = document.getElementById("openSettingsBtn");
+
+      if (genericRetryBtn) {
+        genericRetryBtn.addEventListener("click", () => location.reload());
+      }
+
+      if (openSettingsBtn) {
+        openSettingsBtn.addEventListener("click", openSettings);
+      }
+    }, 0);
+  }
 }
