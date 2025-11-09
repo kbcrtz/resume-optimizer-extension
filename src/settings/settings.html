@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaTeX Resume Optimizer - Settings</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Settings</h1>
+    <p class="subtitle">Configure your LaTeX Resume Optimizer extension</p>
+
+    <div id="statusMessage" class="hidden"></div>
+
+    <!-- Resume Management -->
+    <div class="section">
+      <h2>Resume Management</h2>
+      <p class="helper-text">This is your base LaTeX resume that will be optimized for each job application.</p>
+
+      <label for="resumeInput">Your LaTeX Resume</label>
+      <textarea id="resumeInput" placeholder="Paste your complete LaTeX resume code here..."></textarea>
+      <div class="char-count">
+        <span id="resumeCharCount">0 characters</span>
+      </div>
+
+      <button id="updateResume" class="btn btn-primary">Update Resume</button>
+    </div>
+
+    <!-- Preferences -->
+    <div class="section">
+      <h2>Preferences</h2>
+
+      <div class="input-group">
+        <label for="pageLimit">Target Resume Length</label>
+        <p class="helper-text">The AI will try to optimize your resume to fit within this page limit.</p>
+        <select id="pageLimit">
+          <option value="1">1 page</option>
+          <option value="2">2 pages</option>
+          <option value="3">3 pages</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- API Configuration -->
+    <div class="section">
+      <h2>API Configuration</h2>
+
+      <div class="input-group">
+        <label for="apiKeyInput">Claude API Key</label>
+
+        <div id="apiKeyStatus" class="api-key-status no-key">
+          <span class="status-dot red"></span>
+          <span>No API key configured</span>
+        </div>
+
+        <p class="helper-text">
+          Get your API key from <a href="https://console.anthropic.com/" target="_blank">Anthropic Console</a>.
+          Your key is stored locally and never sent to any server except Anthropic's API.
+        </p>
+
+        <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-...">
+
+        <button id="saveApiKey" class="btn btn-primary">Save API Key</button>
+        <button id="testApiKey" class="btn btn-secondary">Test API Key</button>
+      </div>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="danger-zone">
+      <h2>Danger Zone</h2>
+      <p class="helper-text">These actions cannot be undone. Please be careful.</p>
+
+      <button id="clearResume" class="btn btn-danger">Clear Resume</button>
+      <button id="resetAllSettings" class="btn btn-danger">Reset All Settings</button>
+    </div>
+
+  </div>
+
+  <script src="settings.js"></script>
+</body>
+</html>

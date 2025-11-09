@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LaTeX Resume Optimizer</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Onboarding Section (shown first-time only) -->
+      <div id="onboardingSection" class="hidden">
+        <h2>Welcome to LaTeX Resume Optimizer</h2>
+        <p>
+          To get started, please paste your complete LaTeX resume code below.
+        </p>
+        <p class="helper-text">
+          This will be stored locally and used as the base for all
+          optimizations. You can change this later in settings.
+        </p>
+
+        <textarea
+          id="onboardingResumeInput"
+          placeholder="Paste your complete LaTeX resume code here...&#10;&#10;Example:&#10;\documentclass{article}&#10;\begin{document}&#10;...&#10;\end{document}"
+        ></textarea>
+        <div class="char-count">
+          <span id="onboardingCharCount">0 characters</span>
+        </div>
+
+        <button id="saveOnboardingResume" class="btn btn-primary">
+          Save Resume & Continue
+        </button>
+      </div>
+
+      <!-- Main UI Section -->
+      <div id="mainSection" class="hidden">
+        <h2>LaTeX Resume Optimizer</h2>
+
+        <!-- Status messages -->
+        <div id="statusMessage" class="hidden"></div>
+
+        <!-- Step 1: Extract Job Posting -->
+        <div id="extractSection" class="section">
+          <h3>Step 1: Get Job Posting</h3>
+          <p class="helper-text">
+            Extract the job description from the current page, or paste it
+            manually.
+          </p>
+
+          <button id="extractJobBtn" class="btn btn-primary">
+            Extract Job Posting from This Page
+          </button>
+
+          <div id="manualPasteToggle" class="hidden">
+            <p class="helper-text">
+              Extraction failed? Paste the job description manually:
+            </p>
+            <textarea
+              id="manualJobInput"
+              placeholder="Paste job description here..."
+            ></textarea>
+            <div class="char-count">
+              <span id="manualJobCharCount">0 characters</span>
+            </div>
+            <button id="useManualJob" class="btn btn-secondary">
+              Use This Job Description
+            </button>
+          </div>
+
+          <div id="jobPostingDisplay" class="hidden">
+            <p class="helper-text">Extracted job posting:</p>
+            <div class="job-posting-display" id="jobPostingContent"></div>
+            <button id="analyzeJobBtn" class="btn btn-primary">
+              Analyze Job Requirements
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Confirm Skills -->
+        <div id="skillConfirmationSection" class="section hidden">
+          <h3>Step 2: Confirm Your Experience</h3>
+          <p class="helper-text">
+            The job posting mentions these skills not currently on your resume.
+            Select the ones you actually have experience with:
+          </p>
+
+          <div id="skillList" class="skill-list"></div>
+
+          <button id="confirmAndOptimize" class="btn btn-primary" disabled>
+            Optimize Resume with Selected Skills
+          </button>
+        </div>
+
+        <!-- Step 3: Results -->
+        <div id="outputSection" class="section hidden">
+          <h3>Step 3: Your Optimized Resume</h3>
+
+          <div id="pdfPreview" class="pdf-preview hidden"></div>
+
+          <div id="latexCodeSection" class="hidden">
+            <p class="helper-text">Optimized LaTeX code:</p>
+            <textarea id="optimizedLatexCode" readonly></textarea>
+            <div class="char-count">
+              <span id="latexCharCount">0 characters</span>
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button id="downloadPDF" class="btn btn-primary hidden">
+              Download PDF
+            </button>
+            <button id="copyLatex" class="btn btn-secondary">
+              Copy LaTeX Code
+            </button>
+          </div>
+
+          <button id="startOver" class="btn btn-secondary">Start Over</button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingSection" class="hidden">
+          <div class="loading">
+            <div class="spinner"></div>
+            <p id="loadingMessage">Processing...</p>
+          </div>
+        </div>
+
+        <!-- Error Section -->
+        <div id="errorSection" class="hidden"></div>
+
+        <!-- Settings Link -->
+        <div style="margin-top: 24px; text-align: center">
+          <button id="openSettings" class="btn btn-secondary">Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
