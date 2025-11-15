@@ -25,3 +25,6 @@ __pycache__/
 *.tex
 test-resumes/
 personal/
+
+# Documentation (local only)
+docs/

@@ -23,15 +23,6 @@ resume-optimizer-extension/
 │       ├── icon-48.png
 │       └── icon-128.png
 │
-├── docs/                           # Documentation
-│   ├── INSTALLATION-AND-TESTING.md
-│   ├── COMPLETE-TESTING-GUIDE.md
-│   ├── PHASE-1-SUMMARY.md
-│   ├── PHASE-2-TESTING.md
-│   ├── FINAL-SUMMARY.md
-│   ├── ICONS-NEEDED.md
-│   └── latex-resume-optimizer-specs.md
-│
 └── scripts/                        # Utility scripts
     ├── create_icons.py
     └── create_basic_icons.py
@@ -40,6 +31,7 @@ resume-optimizer-extension/
 ## Installation
 
 Load the entire `resume-optimizer-extension/` folder in Chrome:
+
 1. chrome://extensions/
 2. Enable Developer mode
 3. Click "Load unpacked"
